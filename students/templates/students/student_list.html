@@ -1,0 +1,109 @@
+{% extends "students/base.html" %}
+{% block content %}
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card p-3 d-flex flex-row align-items-center gap-3">
+      <div class="icon text-primary"><i class="fa fa-users"></i></div>
+      <div>
+        <div class="fs-4 fw-bold">{{ total }}</div>
+        <div class="text-muted small">Total Students</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card p-3 d-flex flex-row align-items-center gap-3">
+      <div class="icon text-success"><i class="fa fa-check-circle"></i></div>
+      <div>
+        <div class="fs-4 fw-bold">{{ enrolled }}</div>
+        <div class="text-muted small">Enrolled</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card p-3 d-flex flex-row align-items-center gap-3">
+      <div class="icon text-info"><i class="fa fa-star"></i></div>
+      <div>
+        <div class="fs-4 fw-bold">{{ new_leads }}</div>
+        <div class="text-muted small">New Leads</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter & Search -->
+<div class="card table-card mb-4 p-3">
+  <form method="GET" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label fw-semibold">Search</label>
+      <input type="text" name="q" class="form-control" placeholder="Search by name or email..." value="{{ search_query }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Filter by Course</label>
+      <select name="course_interest" class="form-select">
+        <option value="">All Courses</option>
+        {% for val, label in course_choices %}
+          <option value="{{ val }}" {% if selected_course == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100"><i class="fa fa-search me-1"></i>Filter</button>
+      <a href="/" class="btn btn-outline-secondary w-100">Clear</a>
+    </div>
+  </form>
+</div>
+
+<!-- Student Table -->
+<div class="card table-card">
+  <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+    <span><i class="fa fa-list me-2 text-primary"></i>Students ({{ students|length }})</span>
+    <a href="/add/" class="btn btn-primary btn-sm btn-add"><i class="fa fa-plus me-1"></i>Add New</a>
+  </div>
+  <div class="card-body p-0">
+    {% if students %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Course Interest</th>
+            <th>Status</th>
+            <th>Added On</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td class="fw-semibold">{{ student.name }}</td>
+            <td><a href="mailto:{{ student.email }}" class="text-decoration-none">{{ student.email }}</a></td>
+            <td><span class="badge bg-secondary">{{ student.get_course_interest_display }}</span></td>
+            <td>
+              <span class="badge badge-status-{{ student.status }}">{{ student.get_status_display }}</span>
+            </td>
+            <td class="text-muted small">{{ student.created_at|date:"d M Y" }}</td>
+            <td>
+              <form method="POST" action="/delete/{{ student.pk }}/" onsubmit="return confirm('Delete {{ student.name }}?')">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa fa-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-5">
+      <i class="fa fa-inbox fa-3x mb-3 d-block"></i>
+      No students found. <a href="/add/">Add one now!</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
